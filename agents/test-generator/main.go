@@ -48,17 +48,27 @@ func generateTestCases(task Task) ([]string, error) {
 	return cases, nil
 }
 
-func setupLogger() {
-	logFile, err := os.OpenFile("agent.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+func setupLogger(instanceID string) {
+	logFile, err := os.OpenFile(
+		fmt.Sprintf("agent-%s.log", instanceID),
+		os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+		0644,
+	)
 	if err != nil {
 		log.Fatalf("[ERROR] failed to open log file: %v", err)
 	}
 	multi := io.MultiWriter(os.Stdout, logFile)
 	log.SetOutput(multi)
+	log.SetPrefix(fmt.Sprintf("[instance:%s] ", instanceID))
 }
 
 func main() {
-	setupLogger()
+	instanceID := os.Getenv("INSTANCE_ID")
+	if instanceID == "" {
+		instanceID = "1"
+	}
+
+	setupLogger(instanceID)
 
 	natsURL := os.Getenv("NATS_URL")
 	if natsURL == "" {
@@ -73,7 +83,7 @@ func main() {
 
 	log.Printf("[INFO] test-generator connected to NATS at %s", natsURL)
 
-	nc.Subscribe("tasks.generate", func(m *nats.Msg) {
+	nc.QueueSubscribe("tasks.generate", "test-generator-group", func(m *nats.Msg) {
 		var task Task
 		if err := json.Unmarshal(m.Data, &task); err != nil {
 			log.Printf("[ERROR] failed to parse task: %v", err)
@@ -99,6 +109,6 @@ func main() {
 		nc.Publish("tasks.completed", response)
 	})
 
-	log.Printf("[INFO] test-generator listening on tasks.generate")
+	log.Printf("[INFO] test-generator listening on tasks.generate (queue group: test-generator-group)")
 	select {}
 }
