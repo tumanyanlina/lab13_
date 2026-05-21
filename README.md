@@ -202,3 +202,42 @@ pip install -r requirements.txt
 # 4. Запустить API
 python api.py
 ```
+
+## Задание 8 — Создание API для запуска задач
+
+REST API на FastAPI принимает HTTP запросы, передаёт задачи оркестратору и возвращает результат.
+
+### Эндпоинты
+| Метод | Путь | Описание |
+|---|---|---|
+| GET | /health | Проверка состояния сервиса |
+| POST | /tasks/generate | Отправить задачу агенту |
+
+### Запуск
+```powershell
+cd orchestartor
+python -m uvicorn api:app --reload --port 8000
+```
+
+### Вывод
+INFO:     Uvicorn running on http://127.0.0.1:8000
+INFO:     Waiting for application startup.
+2026-05-22 00:45:13,511 [INFO] orchestrator connected to NATS at nats://localhost:4222
+2026-05-22 00:45:13,511 [INFO] API started
+INFO:     Application startup complete.
+
+### Проверка health
+Открыть в браузере: http://localhost:8000/health
+```json
+{"status":"ok","tasks_sent":0,"tasks_completed":0}
+```
+
+### Отправка задачи через /docs
+Открыть в браузере: http://localhost:8000/docs
+
+### Результат выполнения задачи
+2026-05-22 00:46:03,368 [INFO] attempt 1/3 for task type generate
+2026-05-22 00:46:03,369 [INFO] task d62b907f sent to tasks.generate
+2026-05-22 00:46:03,375 [INFO] task d62b907f completed
+2026-05-22 00:46:03,376 [INFO] task type generate succeeded on attempt 1
+2026-05-22 00:46:13,537 [INFO] metrics: tasks_sent=1 tasks_completed=1 pending=0
