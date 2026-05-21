@@ -137,3 +137,18 @@ GET /health — проверка состояния сервиса.
 При старте приложения подключаться к NATS, при остановке — отключаться.
 
 Результат: Создан файл orchestartor/api.py
+
+
+Промпт №10.1 (тесты)
+
+Дата: 2026-05-22
+Цель: Написать модульные тесты для агента на Go и оркестратора на Python
+Инструмент: Claude
+
+Промпт: Для агента test-generator на Go написать тесты в main_test.go
+используя стандартный пакет testing. Тестировать функцию generateTestCases:
+успешная генерация, пустой description, неподдерживаемый язык.
+Для оркестратора на Python написать тесты в orchestartor/tests/test_orchestrator.py
+используя pytest и unittest.mock для мока NATS.
+
+Результат: Созданы agents/test-generator/main_test.go и orchestartor/tests/test_orchestrator.py
