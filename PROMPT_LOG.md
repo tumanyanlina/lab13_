@@ -122,3 +122,18 @@ tasks.completed.
 
 Результат: Обновлён agents/test-generator/main.go, добавлен instance_id для
 различения экземпляров в логах.
+
+Промпт №9.1 (FastAPI)
+
+Дата: 2026-05-22
+Цель: Создать REST API на FastAPI который принимает HTTP запросы,
+передаёт задачи оркестратору и возвращает результат
+Инструмент: Claude
+
+Промпт: Создай файл orchestartor/api.py на FastAPI. Эндпоинты:
+POST /tasks/generate — отправить задачу агенту test-generator,
+GET /health — проверка состояния сервиса.
+Использовать класс Orchestrator из orchestrator.py.
+При старте приложения подключаться к NATS, при остановке — отключаться.
+
+Результат: Создан файл orchestartor/api.py
