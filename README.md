@@ -299,3 +299,20 @@ tests/test_orchestrator.py::test_on_result_ignores_unknown_task PASSED    [ 80%]
 tests/test_orchestrator.py::test_send_task_timeout PASSED                 [100%]
 5 passed in 0.63s
 
+## Задание 10 — Документирование архитектуры
+
+Диаграмма взаимодействия и описание компонентов находятся в `docs/architecture.md`.
+
+### Компоненты
+| Компонент | Технология | Описание |
+|---|---|---|
+| FastAPI | Python | REST API, точка входа для клиентов |
+| Orchestrator | Python + asyncio | Управляет задачами, retry, таймауты |
+| NATS Broker | Docker | Брокер сообщений между компонентами |
+| test-generator | Go | Агент генерации тест-кейсов |
+
+### Топики NATS
+| Топик | Направление | Описание |
+|---|---|---|
+| tasks.generate | Orchestrator → Agent | Задача на генерацию тестов |
+| tasks.completed | Agent → Orchestrator | Результат выполнения |
