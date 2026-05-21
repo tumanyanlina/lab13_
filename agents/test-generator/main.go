@@ -3,9 +3,11 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"strings"
+	"sync/atomic"
 
 	"github.com/nats-io/nats.go"
 )
@@ -26,6 +28,8 @@ type Result struct {
 	Error     string   `json:"error,omitempty"`
 }
 
+var tasksProcessed atomic.Int64
+
 func generateTestCases(task Task) ([]string, error) {
 	if strings.TrimSpace(task.Description) == "" {
 		return nil, fmt.Errorf("description is empty")
@@ -44,7 +48,18 @@ func generateTestCases(task Task) ([]string, error) {
 	return cases, nil
 }
 
+func setupLogger() {
+	logFile, err := os.OpenFile("agent.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		log.Fatalf("[ERROR] failed to open log file: %v", err)
+	}
+	multi := io.MultiWriter(os.Stdout, logFile)
+	log.SetOutput(multi)
+}
+
 func main() {
+	setupLogger()
+
 	natsURL := os.Getenv("NATS_URL")
 	if natsURL == "" {
 		natsURL = nats.DefaultURL
@@ -74,7 +89,9 @@ func main() {
 			log.Printf("[ERROR] task %s failed: %v", task.ID, err)
 			result = Result{TaskID: task.ID, Success: false, Error: err.Error()}
 		} else {
-			log.Printf("[INFO] task %s completed: %d test cases generated", task.ID, len(cases))
+			tasksProcessed.Add(1)
+			log.Printf("[INFO] task %s completed: %d test cases generated, total processed: %d",
+				task.ID, len(cases), tasksProcessed.Load())
 			result = Result{TaskID: task.ID, Success: true, TestCases: cases, Count: len(cases)}
 		}
 

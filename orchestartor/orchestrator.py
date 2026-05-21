@@ -30,6 +30,17 @@ class Orchestrator:
         self.nc = await nats.connect(nats_url)
         await self.nc.subscribe("tasks.completed", cb=self._on_result)
         logger.info("orchestrator connected to NATS at %s", nats_url)
+        asyncio.create_task(self._log_metrics())
+
+    async def _log_metrics(self):
+        while True:
+            await asyncio.sleep(30)
+            logger.info(
+                "metrics: tasks_sent=%d tasks_completed=%d pending=%d",
+                self.tasks_sent,
+                self.tasks_completed,
+                len(self.pending),
+            )
 
     async def _on_result(self, msg):
         result = json.loads(msg.data.decode())
