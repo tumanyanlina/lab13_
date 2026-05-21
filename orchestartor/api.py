@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -16,20 +17,19 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Test Automation MAS API")
 orchestrator = Orchestrator()
 
 
-@app.on_event("startup")
-async def startup():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     await orchestrator.connect()
     logger.info("API started")
-
-
-@app.on_event("shutdown")
-async def shutdown():
+    yield
     await orchestrator.close()
     logger.info("API stopped")
+
+
+app = FastAPI(title="Test Automation MAS API", lifespan=lifespan)
 
 
 class GenerateRequest(BaseModel):
