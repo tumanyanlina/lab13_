@@ -241,3 +241,61 @@ INFO:     Application startup complete.
 2026-05-22 00:46:03,375 [INFO] task d62b907f completed
 2026-05-22 00:46:03,376 [INFO] task type generate succeeded on attempt 1
 2026-05-22 00:46:13,537 [INFO] metrics: tasks_sent=1 tasks_completed=1 pending=0
+
+## Задание 9 — Тестирование системы
+
+### Тесты агента на Go — `agents/test-generator/main_test.go`
+
+| Тест | Что проверяет |
+|---|---|
+| TestGenerateTestCases_Success | Успешная генерация 3 тест-кейсов для модуля на Go |
+| TestGenerateTestCases_EmptyDescription | Возвращает ошибку если description пустой |
+| TestGenerateTestCases_UnsupportedLanguage | Возвращает ошибку для неподдерживаемого языка (java) |
+| TestGenerateTestCases_PythonLanguage | Успешная генерация тест-кейсов для модуля на Python |
+
+#### Запуск
+```powershell
+cd agents/test-generator
+go test ./... -v
+```
+
+#### Вывод
+=== RUN   TestGenerateTestCases_Success
+--- PASS: TestGenerateTestCases_Success (0.00s)
+=== RUN   TestGenerateTestCases_EmptyDescription
+--- PASS: TestGenerateTestCases_EmptyDescription (0.00s)
+=== RUN   TestGenerateTestCases_UnsupportedLanguage
+--- PASS: TestGenerateTestCases_UnsupportedLanguage (0.00s)
+=== RUN   TestGenerateTestCases_PythonLanguage
+--- PASS: TestGenerateTestCases_PythonLanguage (0.00s)
+PASS
+ok      github.com/lab13/agents/test-generator  1.813s
+
+---
+
+### Тесты оркестратора на Python — `orchestartor/tests/test_orchestrator.py`
+
+NATS замокан через `unittest.mock` — тесты работают без реального подключения.
+
+| Тест | Что проверяет |
+|---|---|
+| test_orchestrator_initial_state | Начальное состояние: tasks_sent=0, tasks_completed=0, pending={} |
+| test_send_task_increments_tasks_sent | После отправки задачи tasks_sent увеличивается на 1, результат успешный |
+| test_on_result_completes_future | При получении результата future завершается, tasks_completed увеличивается, задача удаляется из pending |
+| test_on_result_ignores_unknown_task | Неизвестный task_id игнорируется, tasks_completed не меняется |
+| test_send_task_timeout | При таймауте выбрасывается TimeoutError |
+
+#### Запуск
+```powershell
+cd orchestartor
+python -m pytest tests/ -v
+```
+
+#### Вывод
+tests/test_orchestrator.py::test_orchestrator_initial_state PASSED        [ 20%]
+tests/test_orchestrator.py::test_send_task_increments_tasks_sent PASSED   [ 40%]
+tests/test_orchestrator.py::test_on_result_completes_future PASSED        [ 60%]
+tests/test_orchestrator.py::test_on_result_ignores_unknown_task PASSED    [ 80%]
+tests/test_orchestrator.py::test_send_task_timeout PASSED                 [100%]
+5 passed in 0.63s
+
